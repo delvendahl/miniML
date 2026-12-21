@@ -128,9 +128,7 @@ class Plotter:
             return
 
         events = self.detection.events[self.detection.singular_event_indices]
-        event_x = np.arange(
-            0,
-            events.shape[1]) * self.detection.trace.sampling
+        event_x = np.arange(0, events.shape[1]) * self.detection.trace.sampling
         event_average = np.mean(events, axis=0)
 
         fig = plt.figure("Event average and fit", figsize=figsize)
@@ -139,7 +137,7 @@ class Plotter:
             event_x,
             event_average,
             c=self.red_color,
-            linewidth="3",
+            linewidth=3,
             label="average event",
         )
 
@@ -182,7 +180,7 @@ class Plotter:
         plt.plot(
             np.mean(events.T, axis=1),
             c=self.red_color,
-            linewidth="3",
+            linewidth=3,
             label="average event",
         )
         if save_fig:
