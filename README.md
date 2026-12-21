@@ -1,8 +1,8 @@
-<img align="left" width="100" height="100" src="minML_icon.png">
+<img align="left" width="100" height="100" src="https://raw.githubusercontent.com/delvendahl/miniML/refs/heads/main/src/miniml/resources/icons/app/app_512px.png">
 
 # miniML: A deep learning framework for synaptic event detection
 
-[![minimal Python version](https://img.shields.io/badge/Python-3.9_3.10-grey.svg?style=for-the-badge&logo=python&labelColor=3670A0&logoColor=white)](https://www.anaconda.com/download/)
+[![minimal Python version](https://img.shields.io/badge/Python-3.11-grey.svg?style=for-the-badge&logo=python&labelColor=3670A0&logoColor=white)](https://www.anaconda.com/download/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-%23FF6F00.svg?style=for-the-badge&logo=TensorFlow&logoColor=white)](https://www.tensorflow.org)
 [![DOI](https://img.shields.io/badge/DOI-10.7554/eLife.98485-grey.svg?style=for-the-badge&logo=doi&labelColor=green&logoColor=white)](https://doi.org/10.7554/eLife.98485)
 
@@ -19,41 +19,30 @@ miniML is a deep-learning-based tool to detect synaptic events in 1d time-series
 In this repository, we provide documentation, pre-trained models, and Python code to run model inference on recorded data. In addition, an application example (cerebellar granule cell mEPSC recording) is included.
 
 
-### 📢 UPDATES
-
-#### 06 May 2026
-
-Updates:
-- saving plots to different formats (e.g., .png, .pdf) is now possible
-
-Bug fixes:
-- fixed a bug in the GUI causing saving to fail after deleting events in the EventViewer
-- the progress bar in the GUI now correctly reflects the progress of event detection
-
->[!IMPORTANT]
-> This update added an additional dependency (ruptures) that needs to be installed. To install this dependency, run the following command in your Python environment: `pip install ruptures==1.1.10`
-
-#### 13 November 2025
-
-We have added several small updates to miniML that improve performance or fix small bugs. These include:
-- fixed an issue causing risetime positions in the plots not being displayed correctly on the trace
-- improved performance in the GUI
-- added a new method to detect the baseline of events (available in detect_events() method of EventDetection class via use_legacy_baseline_method=False)
-- providing a base model trained using Keras 3 / TensorFlow 2.19
-
-#### 20 March 2025
-
-The latest update introduces updated GUI functionality. The GUI now includes a new version of the EventViewer that allows for more detailed inspection of detected events. The EventViewer now includes infomration on each event, the location in the datatrace, as well as the ability to delete individual events. We also updated the filter and cutout functionality, with enhanced user control.
-
-#### 8 January 2025
-We have updated the documentation for miniML. The latest version of the documentation is available [here](https://delvendahl.github.io/miniML/intro.html).
-
-
 ### 💻 INSTALLATION
 
-To use miniML, clone the GitHub Repository and install the requirements. miniML has been tested with Python 3.9 and 3.10. The Python dependencies are: sklearn, matplotlib, h5py, pandas, numpy, scipy, tensorflow, pyabf. To install all dependencies using pip, run the following command in your Python environment:
+To use miniML, either clone the repository and install it locally, or install it directly from PyPI using pip:
 
-`pip install -r requirements.txt`
+```bash
+pip install miniml-detect[gui]
+```
+
+Local installation:
+
+```bash
+git clone https://github.com/delvendahl/miniML.git
+cd miniML
+pip install .[gui]
+```
+
+It is strongly recommended to install miniML into its own virtual environment! 
+miniML requires Python 3.11. The default Python dependencies are: sklearn, matplotlib, h5py, numpy, scipy, tensorflow, pyabf, pyheka, ruptures, pyQT5, qt-material, pyqtgraph. 
+
+An executable script `miniml-gui` will be created to start the application's GUI:
+
+```bash
+miniml-gui
+```
 
 >[!IMPORTANT]
 >The release of TensorFlow 2.16 and Keras 3 introduced breaking changes that raise an error when loading models trained with earlier TensorFlow versions. To avoid this, it is recommended to use TensorFlow 2.14 or 2.15.
@@ -61,16 +50,19 @@ To use miniML, clone the GitHub Repository and install the requirements. miniML 
 > [!NOTE]
 >miniML can be run on a GPU to speed model inference. Either CUDA or tensorflow-metal are required for GPU use. Installation instructions for these requirements may depend on the specific hardware and OS and can be found online.
 
+#### Installation without GUI
+For the GUI, additional dependencies are required (PyQt5, qt-material, and pyqtgraph). Install miniML without the GUI using `pip install .` (local) or `pip install miniml-detect` (PyPI). 
 
-To use miniML with a graphical user interface (GUI), you need to install the additional dependencies from the requirements_gui.txt file.  
 
-`pip install -r requirements_gui.txt`
+### 📚 DOCUMENTATION
+
+Detailed documentation for miniML can be found [here](https://delvendahl.github.io/miniML/intro.html).
 
 
 ### ⏱ RUNNING MINIML
 
 #### Analysis workflow in Python
-First, a miniML *MiniTrace* object needs to be created containing 1d timeseries data. Currently, miniML supports direct loading from HEKA .dat files, Axon .abf files as well as HDF .h5 files. The *Trace* object features discrete methods for loading from these file formats (e.g., **MiniTrace.from_h5_file()**). Data in other file formats need to be imported as Python objects.
+First, a miniML *MiniTrace* object needs to be created containing 1d timeseries data. Currently, miniML supports direct loading from HEKA .dat files, Axon .abf files as well as HDF .h5 files. The *miniml.fileio.TraceLoader* object features discrete methods for loading from these file formats (e.g., **TraceLoader.from_h5_file()**). Data in other file formats need to be imported as Python objects.
 
 Next, a miniML *EventDetection* object is initiated. Here, one needs to specify a miniML model file to use as well as the *Trace* object to operate on. 
 
@@ -78,22 +70,22 @@ miniML model inference can then be run using the **detect_events()** method. Thi
 
 Following event detection, the individual detected events are analyzed and descriptive statistics are calculated for the recording.
 
-miniML includes several plotting methods. They can be found in the **miniML_plots** class in `miniML_plot_functions.py`. A detection object has to be passed as data argument. 
+miniML includes several plotting methods. They can be found in the **Plotter** class in `plotting.py`. A detection object has to be passed as data argument. 
 
-Event data and statistics can be saved in different formats (.pickle, .h5, .csv).
+Event data and statistics can be saved in different formats (.h5, .csv).
 
 > [!TIP]
->miniML can also be used via a GUI. To use the GUI, execute the miniml_gui.py file (located in the "core/" folder). The GUI allows easy loading of data, pre-processing (filtering, detrending etc.) and model inference. Found events can be inspected and deleted, if desired. The GUI can also be used to save results to a PICKLE, CSV or HDF5 file.
+>miniML can also be used via a GUI (see *Installation with GUI*). The GUI allows easy loading of data, pre-processing (filtering, detrending etc.) and model inference. Found events can be inspected and deleted, if desired. The GUI can also be used to save results to a PCSV or HDF5 file.
+
+To start the application's GUI, run the following command in a terminal or command prompt:
+```bash
+miniml-gui
+```
 
 
 ### 💡 EXAMPLE
 
 The folder "example_data/" contains an example recording from a cerebellar mossy fiber to granule cell synapse. To use miniML on this data, run the commented example Jupyter Notebook ([tutorial](docs/general/tutorial.ipynb)) illustrating the use of miniML.
-
-
-### 📚 DOCUMENTATION
-
-Detailed documentation for miniML can be found [here](https://delvendahl.github.io/miniML/intro.html).
 
 
 ### 📦 MODELS
@@ -105,6 +97,11 @@ The documentation includes notebooks showing how to train miniML models. You can
 [3 - Training dataset](https://www.kaggle.com/datasets/philipponeill/miniml-training-data)  
 
 The repository contains trained models for several event detection scenarios, as outlined in the associated paper. If you have trained a model that could be useful for other researchers, please consider opening a pull request or get in touch with us in order to add it to the repository.
+
+
+### 📈 ROADMAP
+
+Next versions of miniML will move to Keras3 and/or pyTorch backends, in order to support newer package and Python versions.
 
 
 ### 📝 CITATION
@@ -131,8 +128,6 @@ If you use miniML in your work, please cite:
 The development of miniML was funded by the Swiss National Science Foundation, the University of Zurich Research Talent Development Fund, and the German Research Foundation.
 
 The GUI uses Material Icons by Google (https://fonts.google.com/icons).
-
-The Python code to read HEKA Patchmaster files was adapted from https://github.com/campagnola/heka_reader
 
 The template matching implementation was adapted from https://github.com/samuroi/SamuROI
 
