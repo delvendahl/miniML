@@ -130,7 +130,7 @@ class Plotter:
         events = self.detection.events[self.detection.singular_event_indices]
         event_x = np.arange(
             0,
-            events.shape[1]) * self.detection.trace.sampling,
+            events.shape[1]) * self.detection.trace.sampling
         event_average = np.mean(events, axis=0)
 
         fig = plt.figure("Event average and fit", figsize=figsize)
